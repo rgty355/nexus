@@ -1,3 +1,9 @@
+---
+name: tiktok-intake
+description: Skill tiktok-intake pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # TikTok Intake
 
 ## Description

@@ -1,3 +1,9 @@
+---
+name: skill-auditor
+description: Skill skill-auditor pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Skill Auditor
 
 ## Description

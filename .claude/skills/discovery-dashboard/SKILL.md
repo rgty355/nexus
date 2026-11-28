@@ -1,3 +1,9 @@
+---
+name: discovery-dashboard
+description: Skill discovery-dashboard pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Discovery Dashboard
 
 ## Description

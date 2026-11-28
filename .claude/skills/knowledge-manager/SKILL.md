@@ -1,3 +1,9 @@
+---
+name: knowledge-manager
+description: Skill knowledge-manager pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Knowledge Manager
 
 ## Description

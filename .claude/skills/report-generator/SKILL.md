@@ -1,3 +1,9 @@
+---
+name: report-generator
+description: Skill report-generator pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Report Generator
 
 ## Description

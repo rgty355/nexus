@@ -1,3 +1,9 @@
+---
+name: nexus-orchestrator
+description: Skill nexus-orchestrator pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # NEXUS Orchestrator
 
 ## Description

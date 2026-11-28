@@ -1,3 +1,9 @@
+---
+name: skill-factory
+description: Skill skill-factory pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Skill Factory
 
 ## Description

@@ -1,3 +1,9 @@
+---
+name: knowledge-graph
+description: Skill knowledge-graph pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Knowledge Graph
 
 ## Description

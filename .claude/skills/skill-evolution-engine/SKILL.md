@@ -1,3 +1,9 @@
+---
+name: skill-evolution-engine
+description: Skill skill-evolution-engine pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Skill Evolution Engine
 
 ## Description

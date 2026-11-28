@@ -1,3 +1,9 @@
+---
+name: content-analyzer
+description: Skill content-analyzer pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Content Analyzer
 
 ## Description

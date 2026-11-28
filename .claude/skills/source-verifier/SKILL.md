@@ -1,3 +1,9 @@
+---
+name: source-verifier
+description: Skill source-verifier pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Source Verifier
 
 ## Description

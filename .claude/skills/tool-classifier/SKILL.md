@@ -1,3 +1,9 @@
+---
+name: tool-classifier
+description: Skill tool-classifier pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Tool Classifier
 
 ## Description

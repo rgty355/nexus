@@ -1,3 +1,9 @@
+---
+name: tool-researcher
+description: Skill tool-researcher pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Tool Researcher
 
 ## Description

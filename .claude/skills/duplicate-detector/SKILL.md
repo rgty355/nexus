@@ -1,3 +1,9 @@
+---
+name: duplicate-detector
+description: Skill duplicate-detector pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Duplicate Detector
 
 ## Description

@@ -1,3 +1,9 @@
+---
+name: video-transcriber
+description: Skill video-transcriber pour NEXUS INTELLIGENCE
+category: AUTOMATION
+---
+
 # Video Transcriber
 
 ## Description
