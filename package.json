@@ -1,0 +1,28 @@
+{
+  "name": "nexus-inteligence",
+  "version": "1.0.0",
+  "description": "Système d'analyse automatisée des vidéos TikTok avec base de connaissances persistante",
+  "main": "src/index.js",
+  "scripts": {
+    "init-db": "node scripts/init-db.js",
+    "analyze": "node src/cli.js",
+    "dev": "tsx src/index.ts",
+    "test": "jest"
+  },
+  "keywords": ["tiktok", "ai", "knowledge-base", "sqlite"],
+  "author": "Claude Opus 4.5",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "sqlite3": "^6.0.1",
+    "axios": "^1.7.7",
+    "puppeteer": "^22.15.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "@modelcontextprotocol/sdk": "^0.4.0"
+  }
+}
