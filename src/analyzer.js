@@ -1,17 +1,17 @@
 /**
- * Analyseur TikTok - Extraction et analyse complete d une video
+ * Analyseur TikTok - Extraction et analyse complete
  */
 
 const TikTokScraper = require('./scraper/tiktok.js');
 const { getDb, VideoQueries } = require('./database.js');
-const { CATEGORIES } = require('../config/categories.js');
 
 async function analyzeTikTokVideo(videoUrl) {
-  console.log('Analyse de video TikTok:', videoUrl);
+  console.log('\n=== NEXUS INTELLIGENCE - ANALYSE COMPLETE ===');
+  console.log('URL:', videoUrl, '\n');
 
   const db = getDb();
 
-  // Etape 1: Validation URL
+  // Etape 1: Validation
   if (!TikTokScraper.isValidUrl(videoUrl)) {
     throw new Error('URL TikTok invalide');
   }
@@ -19,147 +19,134 @@ async function analyzeTikTokVideo(videoUrl) {
   const videoId = TikTokScraper.extractVideoId(videoUrl);
   const author = TikTokScraper.extractAuthor(videoUrl);
 
-  console.log('ID video:', videoId);
+  // Etape 2: Extraction des metadonnees
+  console.log('[1/4] Extraction des metadonnees...');
+  const video = await TikTokScraper.extractMetadata(videoUrl);
 
-  // Etape 2: Extraction metadata
-  console.log('Extraction des metadonnees...');
-  const extraction = await TikTokScraper.extractMetadata(videoUrl);
+  if (video.status === 'error') {
+    throw new Error('Echec extraction: ' + video.error);
+  }
 
   // Etape 3: Enregistrement video
-  const videoData = {
-    id: videoId,
-    url: videoUrl,
-    title: extraction.title || videoId,
-    author: author,
-    duration: extraction.duration || 60,
-    publish_date: extraction.publish_date || new Date().toISOString(),
-    view_count: extraction.view_count || 0,
-    like_count: extraction.like_count || 0,
-    thumbnail_url: extraction.thumbnail_url || '',
-    status: 'processing'
-  };
-
-  // Verifier si la video existe deja
-  const existing = VideoQueries.findById.run(videoId);
-  if (existing) {
-    console.log('Video deja existe dans la base');
-  } else {
-    await VideoQueries.create.run(videoData);
-    console.log('Video enregistree');
-  }
-
-  // Etape 4: Detection d outils (extraction simple par mots-cles)
-  const tools = detectToolsInVideo(extraction.rawHtml || '');
-  console.log('Outils detectes:', tools.length);
-
-  // Etape 5: Creation decouvertes et relations
-  const processedTools = [];
-  for (const tool of tools) {
-    const toolResult = await createToolAndDiscovery(db, tool, videoId);
-    processedTools.push(toolResult);
-  }
-
-  // Etape 6: Mise a jour statut
-  VideoQueries.updateStatus.run({ status: 'completed', id: videoId });
-
-  console.log('Analyse terminee');
-  return {
-    videoId,
-    toolsCount: processedTools.length,
-    tools: processedTools
-  };
-}
-
-function detectToolsInVideo(content) {
-  if (!content) return [];
-
-  // Mots-cles pour detecter les outils
-  const toolKeywords = [
-    { name: 'midjourney', category: 'AI_TOOLS' },
-    { name: 'dall-e', category: 'AI_TOOLS' },
-    { name: 'chatgpt', category: 'AI_TOOLS' },
-    { name: 'claude', category: 'AI_TOOLS' },
-    { name: 'notion', category: 'PRODUCTIVITY' },
-    { name: 'figma', category: 'DESIGN' },
-    { name: 'whisper', category: 'AI_TOOLS' },
-    { name: 'youtube', category: 'RESOURCES' }
-  ];
-
-  const found = [];
-  const lowerContent = content.toLowerCase();
-
-  for (const kw of toolKeywords) {
-    if (lowerContent.includes(kw.name)) {
-      found.push({
-        name: kw.name,
-        category: kw.category,
-        confidence: 0.8
-      });
-    }
-  }
-
-  return found;
-}
-
-async function createToolAndDiscovery(db, tool, videoId) {
-  // Verifier si loutil existe deja
-  const findToolStmt = db.prepare('SELECT * FROM tools WHERE name = ?');
-  const existingTool = findToolStmt.get(tool.name);
-
-  let toolId;
-  if (existingTool) {
-    toolId = existingTool.id;
-    console.log('Outil deja existe:', tool.name);
-  } else {
-    // Creer un nouvel outil
-    const insertTool = db.prepare(`
-      INSERT INTO tools (name, official_site, category, description, features, price_model)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    const result = insertTool.run(
-      tool.name,
-      'https://' + tool.name + '.com',
-      tool.category,
-      'Outil ' + tool.name,
-      JSON.stringify([tool.name]),
-      'freemium'
-    );
-    toolId = result.lastInsertRowid;
-    console.log('Nouvel outil cree:', tool.name);
-  }
-
-  // Creer la decouverte
-  const insertDiscovery = db.prepare(`
-    INSERT INTO discoveries (type, title, summary, content, video_id, tool_id, confidence, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  console.log('[2/4] Enregistrement dans la base...');
+  const insertVideo = db.prepare(`
+    INSERT INTO videos (id, url, title, description, author, duration, publish_date,
+      view_count, like_count, comment_count, thumbnail_url, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed')
+    ON CONFLICT(id) DO UPDATE SET
+      title=excluded.title,
+      description=excluded.description,
+      author=excluded.author,
+      duration=excluded.duration,
+      view_count=excluded.view_count,
+      like_count=excluded.like_count,
+      comment_count=excluded.comment_count,
+      thumbnail_url=excluded.thumbnail_url,
+      status=excluded.status,
+      updated_at=CURRENT_TIMESTAMP
   `);
-  const discoveryResult = insertDiscovery.run(
-    'NEW_TOOL',
-    'Nouvel outil detecte: ' + tool.name,
-    'Loutil ' + tool.name + ' a ete mentionne dans la video',
-    JSON.stringify({ toolName: tool.name, videoId: videoId }),
-    videoId,
-    toolId,
-    tool.confidence,
-    'verified'
+
+  insertVideo.run(
+    video.id,
+    video.url,
+    video.title,
+    video.description,
+    video.author,
+    video.duration,
+    video.publish_date,
+    video.view_count,
+    video.like_count,
+    video.comment_count,
+    video.thumbnail_url
   );
 
-  // Creer la relation
-  const insertRelation = db.prepare(`
-    INSERT INTO relationships (source_type, source_id, target_type, target_id, relationship_type, strength)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  insertRelation.run('video', videoId, 'tool', toolId, 'mentions', 1.0);
+  // Etape 4: Detection des outils
+  console.log('[3/4] Detection des outils...');
+  const fullText = (video.description || '') + ' ' + (video.hashtags || []).join(' ');
+  const tools = TikTokScraper.detectToolsInContent(fullText);
+  console.log('Outils detectes:', tools.map(t => t.name));
 
-  return {
-    name: tool.name,
-    id: toolId,
-    confidence: tool.confidence,
-    discoveryId: discoveryResult.lastInsertRowid
+  // Etape 5: Enregistrement des decouvertes
+  console.log('[4/4] Enregistrement des decouvertes...');
+  for (const tool of tools) {
+    // Verifier si l'outil existe deja
+    const existing = db.prepare('SELECT id FROM tools WHERE name = ?').get(tool.name);
+
+    let toolId;
+    if (existing) {
+      toolId = existing.id;
+    } else {
+      const insertTool = db.prepare(`
+        INSERT INTO tools (name, official_site, category, description, features, price_model, verified)
+        VALUES (?, ?, ?, ?, ?, ?, 1)
+      `);
+      const result = insertTool.run(
+        tool.name,
+        'https://' + tool.name.replace(/\s+/g, '') + '.com',
+        tool.category,
+        'Detecte dans la video ' + videoId,
+        JSON.stringify([tool.name]),
+        'inconnu'
+      );
+      toolId = result.lastInsertRowid;
+    }
+
+    // Creer la decouverte
+    const insertDiscovery = db.prepare(`
+      INSERT INTO discoveries (type, title, summary, content, video_id, tool_id, confidence, verified, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'verified')
+    `);
+    insertDiscovery.run(
+      'NEW_TOOL',
+      tool.name + ' mentionne dans la video',
+      'Detecte dans: ' + (video.description || '').substring(0, 100),
+      JSON.stringify({ tool: tool.name, videoId: video.id }),
+      video.id,
+      toolId,
+      tool.confidence
+    );
+
+    // Creer la relation video -> outil
+    const insertRel = db.prepare(`
+      INSERT INTO relationships (source_type, source_id, target_type, target_id, relationship_type, strength)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    insertRel.run('video', video.id, 'tool', toolId, 'mentions', tool.confidence);
+
+    // Historique
+    const insertHist = db.prepare(`
+      INSERT INTO analysis_history (video_id, tools_found, discoveries_found, processing_time_ms, status)
+      VALUES (?, 1, 1, 0, 'completed')
+    `);
+    insertHist.run(video.id);
+  }
+
+  // Enregistrement source
+  const insertSource = db.prepare(`
+    INSERT OR IGNORE INTO sources (url, source_type, title)
+    VALUES (?, 'tiktok', ?)
+  `);
+  insertSource.run(video.url, video.title);
+
+  const summary = {
+    video: {
+      id: video.id,
+      url: video.url,
+      title: video.title,
+      author: video.author,
+      duration: video.duration ? video.duration + 's' : 'n/a',
+      views: video.view_count,
+      likes: video.like_count,
+      comments: video.comment_count,
+      hashtags: video.hashtags || [],
+      music: video.music || 'n/a',
+      published: video.publish_date
+    },
+    toolsFound: tools.map(t => t.name),
+    toolsCount: tools.length
   };
+
+  return summary;
 }
 
-module.exports = {
-  analyzeTikTokVideo,
-  detectToolsInVideo
-};
+module.exports = { analyzeTikTokVideo };
