@@ -2,7 +2,7 @@
  * Configuration NEXUS INTELLIGENCE
  */
 
-export const CONFIG = {
+const CONFIG = {
   database: {
     path: './db/knowledge.db',
     verbose: false
@@ -38,3 +38,5 @@ export const CONFIG = {
     capabilities: ['resources', 'tools']
   }
 };
+
+module.exports = { CONFIG };

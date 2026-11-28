@@ -2,14 +2,14 @@
  * Scraper TikTok - Extraction des données vidéo
  */
 
-import axios from 'axios';
-import { CONFIG } from '../config.js';
+const axios = require('axios');
+const { CONFIG } = require('../config.js');
 
 /**
  * Scraper pour les données publiques TikTok
- * Notes: Pour une utilisation complète, nécessite puppeteer pour JavaScript dynamique
+ * Notes: Pour une utilisation complete, necessite puppeteer pour JavaScript dynamique
  */
-export class TikTokScraper {
+class TikTokScraper {
   constructor() {
     this.userAgent = CONFIG.tiktok.headers['User-Agent'];
   }
@@ -22,7 +22,7 @@ export class TikTokScraper {
     const videoId = this.extractVideoId(videoUrl);
 
     try {
-      // API publique approximative (ajuster selon réalité)
+      // API publique approximative (ajuster selon realite)
       const response = await axios.get(videoUrl, {
         headers: { 'User-Agent': this.userAgent },
         timeout: CONFIG.tiktok.timeout
@@ -61,4 +61,4 @@ export class TikTokScraper {
   }
 }
 
-export default new TikTokScraper();
+module.exports = new TikTokScraper();
