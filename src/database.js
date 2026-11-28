@@ -3,21 +3,21 @@
  * Gestion SQLite via better-sqlite3
  */
 
-import Database from 'better-sqlite3';
-import { resolve } from 'path';
+const Database = require('better-sqlite3');
+const { resolve } = require('path');
 
 const DB_PATH = resolve(process.cwd(), 'db/knowledge.db');
 
 let db;
 
-export function getDb() {
+function getDb() {
   if (!db) {
     db = new Database(DB_PATH, { verbose: console.log });
   }
   return db;
 }
 
-export function closeDb() {
+function closeDb() {
   if (db) {
     db.close();
     db = null;
@@ -25,7 +25,7 @@ export function closeDb() {
 }
 
 // Requêtes préparées pour les vidéos
-export const VideoQueries = {
+const VideoQueries = {
   create: getDb().prepare(`
     INSERT INTO videos (id, url, title, author, duration, publish_date, thumbnail_url)
     VALUES (@id, @url, @title, @author, @duration, @publish_date, @thumbnail_url)
@@ -45,7 +45,7 @@ export const VideoQueries = {
 };
 
 // Requêtes préparées pour les outils
-export const ToolQueries = {
+const ToolQueries = {
   create: getDb().prepare(`
     INSERT INTO tools (name, official_site, category, description, features, price_model)
     VALUES (@name, @official_site, @category, @description, @features, @price_model)
@@ -66,7 +66,7 @@ export const ToolQueries = {
 };
 
 // Requêtes pour les découvertes
-export const DiscoveryQueries = {
+const DiscoveryQueries = {
   create: getDb().prepare(`
     INSERT INTO discoveries (type, title, summary, content, video_id, tool_id, confidence, status)
     VALUES (@type, @title, @summary, @content, @video_id, @tool_id, @confidence, @status)
@@ -84,7 +84,7 @@ export const DiscoveryQueries = {
 };
 
 // Relations
-export const RelationshipQueries = {
+const RelationshipQueries = {
   create: getDb().prepare(`
     INSERT INTO relationships (source_type, source_id, target_type, target_id, relationship_type, strength)
     VALUES (@source_type, @source_id, @target_type, @target_id, @relationship_type, @strength)
@@ -105,7 +105,7 @@ export const RelationshipQueries = {
   `)
 };
 
-export default {
+module.exports = {
   getDb,
   closeDb,
   VideoQueries,

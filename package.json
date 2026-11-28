@@ -9,20 +9,25 @@
     "dev": "tsx src/index.ts",
     "test": "jest"
   },
-  "keywords": ["tiktok", "ai", "knowledge-base", "sqlite"],
+  "keywords": [
+    "tiktok",
+    "ai",
+    "knowledge-base",
+    "sqlite"
+  ],
   "author": "Claude Opus 4.5",
   "license": "ISC",
-  "type": "module",
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
-    "sqlite3": "^6.0.1",
     "axios": "^1.7.7",
-    "puppeteer": "^22.15.0"
+    "better-sqlite3": "^13.2.0",
+    "commander": "^15.1.0",
+    "puppeteer": "^22.15.0",
+    "sqlite3": "^6.0.1"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^0.4.0",
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "@modelcontextprotocol/sdk": "^0.4.0"
+    "typescript": "^7.0.2"
   }
 }

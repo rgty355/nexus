@@ -4,17 +4,10 @@
  * Expose la base de connaissances aux assistants Claude
  */
 
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import {
-  ListResourcesToolRequestSchema,
-  ListResourcesResultSchema,
-  ListResourceTemplatesRequestSchema,
-  ReadResourceRequestSchema,
-  ReadResourceResultSchema,
-} from '@modelcontextprotocol/sdk/types.js';
+const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
+const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 
-import { getDb, VideoQueries, ToolQueries, DiscoveryQueries, CATEGORIES } from './database.js';
+const { getDb, VideoQueries, ToolQueries, DiscoveryQueries } = require('./database.js');
 
 const server = new Server(
   {
@@ -30,7 +23,7 @@ const server = new Server(
 );
 
 // Gérer les requêtes de liste de ressources
-server.setRequestHandler(ListResourcesRequestSchema, async () => {
+server.setRequestHandler('resources/list', async () => {
   const db = getDb();
 
   const videos = VideoQueries.getAll.run(100, 0);
@@ -61,7 +54,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
 });
 
 // Gérer les templates de ressources
-server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => {
+server.setRequestHandler('resources/templates/list', async () => {
   return {
     resourceTemplates: [
       {
@@ -81,7 +74,7 @@ server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => {
 });
 
 // Lire une ressource
-server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+server.setRequestHandler('resources/read', async (request) => {
   const { uri } = request.params;
 
   if (uri === 'nexus://videos') {
@@ -124,9 +117,7 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     if (!video) {
       throw new Error(`Vidéo non trouvée: ${id}`);
     }
-    return {
-      contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(video) }],
-    };
+    return { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(video) }] };
   }
 
   throw new Error(`URI non supportée: ${uri}`);
@@ -136,4 +127,4 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
 const transport = new StdioServerTransport();
 server.connect(transport).catch(console.error);
 
-export default server;
+module.exports = server;
