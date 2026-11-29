@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "nexus-knowledge": {
+    "nexus-intelligence": {
       "command": "node",
-      "args": ["src/mcp-server.js"],
+      "args": ["C:\\Users\\utilisateur\\Nexus-Inteligence\\sdk\\plugins\\nexus-intelligence.mjs"],
       "env": {
-        "NEXUS_DB_PATH": "./db/knowledge.db"
+        "NEXUS_DB_PATH": "C:\\Users\\utilisateur\\Nexus-Inteligence\\db\\knowledge.db"
       }
     }
   }
