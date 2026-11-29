@@ -1,49 +1,50 @@
 ---
 name: nexus-skills
-description: Ensemble des 15 skills NEXUS INTELLIGENCE pour l'analyse de vidéos TikTok
+description: Skill nexus-skills pour NEXUS INTELLIGENCE - Plugin d'analyse vidéos TikTok
 metadata:
   type: project
 ---
 
-# NEXUS INTELLIGENCE - Skills Pack
+# NEXUS INTELLIGENCE - Plugin Unique
 
-Ce paquet contient les 15 skills principaux du système NEXUS INTELLIGENCE.
+Ce plugin unique remplace les 15 skills précédents. Il contient **une seule commande** : `/nexus-intelligence`
 
-## Skills inclus
+## Commande principale
 
-1. **nexus-orchestrator** - Orchestrateur principal
-2. **tiktok-intake** - Extraction des données TikTok
-3. **video-transcriber** - Transcription des vidéos
-4. **content-analyzer** - Analyse du contenu
-5. **source-verifier** - Vérification des sources
-6. **tool-classifier** - Classification des outils
-7. **tool-researcher** - Recherche approfondie
-8. **knowledge-manager** - Gestion base de connaissances
-9. **duplicate-detector** - Détection des doublons
-10. **skill-factory** - Création de nouvelles skills
-11. **skill-auditor** - Audit des skills
-12. **skill-evolution-engine** - Évolution des skills
-13. **knowledge-graph** - Graphe des connaissances
-14. **report-generator** - Génération de rapports
-15. **discovery-dashboard** - Tableau de bord
+**/nexus-intelligence analyze <url>**
+
+Analyse n'importe quelle vidéo TikTok depuis n'importe quel chat Claude.
+
+### Exemple
+```
+/nexus-intelligence analyze https://www.tiktok.com/@creator/video/123456789
+```
+
+### Format du rapport
+1. 🎬 Contexte vidéo (stats brutes)
+2. 🔍 Scénario décortiqué (hook → contenu → CTA)
+3. 🎯 Funnel/mécanisme caché (business model)
+4. 🛠️ TOUS les outils avec fiche provenance
+5. 💎 Bonus détective (découverte non-évidente)
 
 ## Installation
 
-Importez ce pack de skills dans Claude Desktop via :
+Importez ce skill dans Claude Desktop :
 1. Ouvrir les paramètres de Claude Desktop
 2. Aller dans "Skills"
 3. Cliquer sur "Importer un skill"
-4. Sélectionner ces fichiers SKILL.md
+4. Sélectionner le fichier SKILL.md
 
-## Utilisation
+## Publication GitHub
 
-Chaque skill possède son propre dossier avec :
-- SKILL.md - Documentation
-- index.js - Implémentation (à ajouter)
-- test.js - Tests unitaires
+Ce projet est disponible sur GitHub pour être utilisé comme MCP Server.
 
-## Catégories
+Pour les utilisateurs :
+1. Ajouter ce serveur MCP dans les paramètres
+2. Utiliser `/nexus-intelligence` dans n'importe quel chat
 
-- AI_MODELS, AI_TOOLS, AUTOMATION, DEVELOPMENT
-- PRODUCTIVITY, CONTENT_CREATION, DESIGN
-- VIDEO_EDITING, RESEARCH, WORKFLOWS, TECHNIQUES, RESOURCES
+## Statut
+
+- Plugin prêt pour déploiement GitHub
+- Base de données locale SQLite
+- Aucun coût API pour l'analyse

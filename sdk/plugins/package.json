@@ -1,0 +1,56 @@
+{
+  "name": "nexus-inteligence-plugins",
+  "version": "1.0.0",
+  "description": "Plugins Claude Code pour le système NEXUS INTELLIGENCE d'analyse de vidéos TikTok",
+  "main": "index.js",
+  "scripts": {
+    "browser": "node plugins/browser-automation.plugin.js",
+    "graph": "node plugins/knowledge-graph.plugin.js",
+    "dev": "node plugins/browser-automation.plugin.js",
+    "test": "echo \"No tests\" && exit 0"
+  },
+  "keywords": [
+    "claude-code",
+    "plugin",
+    "tiktok",
+    "knowledge-graph",
+    "browser-automation",
+    "nexus-inteligence"
+  ],
+  "author": "Claude Opus 4.5 - NEXUS INTELLIGENCE",
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "claude-plugin": {
+    "name": "nexus-inteligence-plugins",
+    "version": "1.0.0",
+    "description": "Suite de plugins pour l'analyse automatisée des vidéos TikTok",
+    "commands": {
+      "preview-page": {
+        "description": "Ouvre une page web dans le navigateur",
+        "usage": "preview-page --url <url>"
+      },
+      "preview-click": {
+        "description": "Clique sur un élément par sélecteur CSS",
+        "usage": "preview-click --selector <selector>"
+      },
+      "preview-fill": {
+        "description": "Remplit un champ de formulaire",
+        "usage": "preview-fill --selector <selector> --value <value>"
+      },
+      "preview-screenshot": {
+        "description": "Prend une capture d'écran de la page",
+        "usage": "preview-screenshot [--scale <scale>]"
+      },
+      "graph": {
+        "description": "Récupère le graphe de connaissances",
+        "usage": "graph [--format json|html]"
+      }
+    }
+  }
+}

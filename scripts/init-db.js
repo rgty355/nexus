@@ -1,7 +1,12 @@
 #!/usr/bin/env node
-import Database from 'better-sqlite3';
-import { mkdir, writeFile } from 'fs/promises';
-import { dirname } from 'path';
+/**
+ * Script d'initialisation de la base de connaissances NEXUS INTELLIGENCE
+ * Cr�� le sch�ma SQLite complet avec toutes les tables
+ */
+
+const Database = require('better-sqlite3');
+const { mkdir, writeFile } = require('fs/promises');
+const { dirname } = require('path');
 
 const DB_PATH = './db/knowledge.db';
 
@@ -27,6 +32,8 @@ async function initDatabase() {
       comment_count INTEGER,
       share_count INTEGER,
       thumbnail_url TEXT,
+      transcript_path TEXT,
+      has_transcript INTEGER DEFAULT 0,
       status TEXT DEFAULT 'pending',
       created_at TEXT DEFAULT CURRENT_TIMESTAMP,
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -99,6 +106,17 @@ async function initDatabase() {
       FOREIGN KEY (video_id) REFERENCES videos(id)
     );
 
+    -- Table des frames / images extraites
+    CREATE TABLE IF NOT EXISTS frames (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      video_id TEXT NOT NULL,
+      tile_path TEXT,
+      frame_count INTEGER DEFAULT 0,
+      has_transcript INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (video_id) REFERENCES videos(id)
+    );
+
     -- Table des skills créés
     CREATE TABLE IF NOT EXISTS skills (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -126,7 +144,7 @@ async function initDatabase() {
 
   // Insérer les catégories par défaut
   const categories = [
-    { name: 'AI_MODELS', description: 'Modèles d\'intelligence artificielle', color: '#4F46E5' },
+    { name: 'AI_MODELS', description: 'Modeèles d\'intelligence artificielle', color: '#4F46E5' },
     { name: 'AI_TOOLS', description: 'Outils d\'IA', color: '#7C3AED' },
     { name: 'AUTOMATION', description: 'Automatisation et workflows', color: '#059669' },
     { name: 'DEVELOPMENT', description: 'Développement logiciel', color: '#DC2626' },
@@ -152,19 +170,21 @@ async function initDatabase() {
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_videos_status ON videos(status);
     CREATE INDEX IF NOT EXISTS idx_videos_url ON videos(url);
+    CREATE INDEX IF NOT EXISTS idx_videos_duration ON videos(duration);
     CREATE INDEX IF NOT EXISTS idx_tools_name ON tools(name);
     CREATE INDEX IF NOT EXISTS idx_tools_category ON tools(category);
     CREATE INDEX IF NOT EXISTS idx_discoveries_type ON discoveries(type);
     CREATE INDEX IF NOT EXISTS idx_discoveries_status ON discoveries(status);
     CREATE INDEX IF NOT EXISTS idx_relationships_source ON relationships(source_type, source_id);
     CREATE INDEX IF NOT EXISTS idx_relationships_target ON relationships(target_type, target_id);
+    CREATE INDEX IF NOT EXISTS idx_frames_video ON frames(video_id);
   `);
 
   db.close();
 
   console.log('✅ Base de données initialisée avec succès!');
   console.log(`   Emplacement: ${DB_PATH}`);
-  console.log(`   Tables créées: videos, tools, categories, discoveries, relationships, analysis_history, skills, sources`);
+  console.log(`   Tables créées: videos, tools, categories, discoveries, relationships, frames, analysis_history, skills, sources`);
 
   // Créer fichier .env.example
   const envExample = `# Variables d'environnement pour NEXUS INTELLIGENCE

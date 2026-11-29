@@ -1,52 +1,41 @@
-# {NOM_DE_LA_SKILL}
+---
+name: nexus-intelligence
+description: Plugin d'analyse de vidéos TikTok pour Claude Code
+metadata:
+  type: skill
+  category: AUTOMATION
+---
+
+# Nexus Intelligence
 
 ## Description
-{BRIÈVE_DESCRIPTION_DE_LA_SKILL}
-
-## Catégorie
-{CATÉGORIE_PRINCIPALE}
-
-## Objectif
-{CETTE_SKILL_PERMET_DE...}
+Plugin unique pour l'analyse automatisée des vidéos TikTok. Compatible avec Claude Desktop et Claude Code.
 
 ## Installation
 ```bash
-# Aucune installation requise - skill embarquée dans Claude Desktop
+# Clonez le dépôt
+git clone https://github.com/votre-utilisateur/nexus-inteligence.git
+
+# Installez les dépendances
+npm install
+cd sdk/plugins
+npm install
+
+# Configurez le serveur MCP dans Claude Desktop
 ```
 
 ## Utilisation
 ```
-{nom_skill} <paramètres>
+/nexus-intelligence analyze <tiktok_url>
 ```
 
 ## Paramètres
-- `{param1}` : {description}
+- `--url` : URL de la vidéo TikTok (paramètre positionnel)
 
-## Exemples
-```bash
-{nom_skill} --example
+## Exemple
 ```
-
-## Instructions détaillées
-1. {Étape 1}
-2. {Étape 2}
-3. {Étape 3}
-
-## Critères de réussite
-- [ ] {Critère 1}
-- [ ] {Critère 2}
-- [ ] {Critère 3}
-
-## Sécurité
-- {Règle de sécurité 1}
-- {Règle de sécurité 2}
-
-## Dépendances
-- {Dépendance 1}
-- {Dépendance 2}
+/nexus-intelligence analyze https://www.tiktok.com/@creator/video/123456789
+```
 
 ## Version
 1.0.0
-
-## Auteur
-Claude Opus 4.5 - NEXUS INTELLIGENCE

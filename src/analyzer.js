@@ -1,8 +1,12 @@
 /**
- * Analyseur TikTok - Extraction et analyse complete
+ * Analyseur TikTok - Extraction et analyse detecive deep
+ * Format: Enquete, Scénario vidéo, Funnel caché, Outils originaux, Bonus
  */
 
+const path = require('path');
 const TikTokScraper = require('./scraper/tiktok.js');
+const TikTokWebSearcher = require('./scraper/tiktok-web-searcher.js');
+const RegardeEngine = require('./lib/regarde.js');
 const { getDb, VideoQueries } = require('./database.js');
 
 async function analyzeTikTokVideo(videoUrl) {
@@ -54,27 +58,72 @@ async function analyzeTikTokVideo(videoUrl) {
     video.author,
     video.duration,
     video.publish_date,
-    video.view_count,
-    video.like_count,
-    video.comment_count,
+    parseInt(video.view_count || 0),
+    parseInt(video.like_count || 0),
+    parseInt(video.comment_count || 0),
     video.thumbnail_url
   );
 
-  // Etape 4: Detection des outils
-  console.log('[3/4] Detection des outils...');
-  const fullText = (video.description || '') + ' ' + (video.hashtags || []).join(' ');
+  // Etape 4: Regarde (audio + frames) pour videos courtes
+  console.log('[3/4] Analyse Regarde (audio + frames)...');
+  let transcriptPath = null;
+  let tilePlanche = null;
+  let observations = null;
+
+  const videoDuration = typeof video.duration === 'number' ? Math.floor(video.duration) : null;
+
+  if (videoDuration && videoDuration < 120) {
+    try {
+      console.log('[REGADE] Vidéo courte (< 120s) - activation pipeline Regarde...');
+      const regardeResult = await RegardeEngine.processVideo(video.url, video.id);
+      if (regardeResult.success) {
+        transcriptPath = regardeResult.transcript;
+        tilePlanche = regardeResult.tilePlanche;
+        if (transcriptPath) {
+          observations = await RegardeEngine.analyzeFrames(transcriptPath, path.join(regardeResult.outputDir, 'frames'));
+          console.log('[REGADE] Transcription et frames extraits avec succes');
+        }
+        if (tilePlanche) {
+          console.log('[REGADE] Planche 5x4 creee:', tilePlanche);
+        }
+      }
+    } catch (e) {
+      console.log('[REGADE] Erreur pipeline Regarde:', e.message, '- on continue sur description uniquement');
+    }
+  }
+
+  const fs = require('fs');
+
+  // Etape 5: Detection des outils (sur description + transcription si dispo)
+  console.log('[4/4] Detection des outils...');
+  let fullText = (video.description || '') + ' ' + (video.hashtags || []).join(' ');
+  if (transcriptPath && fs.existsSync(transcriptPath)) {
+    const transcriptText = fs.readFileSync(transcriptPath, 'utf8');
+    fullText = fullText + ' ' + transcriptText;
+    console.log('[REGADE] Texte de base: ~' + (video.description || '').length + ' car, ' + transcriptText.length + ' car depuis transcription');
+  }
   const tools = TikTokScraper.detectToolsInContent(fullText);
   console.log('Outils detectes:', tools.map(t => t.name));
 
-  // Etape 5: Enregistrement des decouvertes
-  console.log('[4/4] Enregistrement des decouvertes...');
-  for (const tool of tools) {
-    // Verifier si l'outil existe deja
+  // Etape 6: Enrichissement detecive (recherche web)
+  console.log('[4/4] Enrichissement detecive...');
+  const enrichedTools = await TikTokWebSearcher.enrichVideoAnalysis(video, tools, video.description);
+  console.log('Outils enrichis:', enrichedTools.map(t => t.origin || 'N/A'));
+
+  // Detecer le funnel marketing
+  const funnel = TikTokWebSearcher.detectFunnel(video, video.description);
+
+  // Etape 6: Enregistrement dans la base
+  console.log('[5/5] Enregistrement dans la base...');
+  for (let i = 0; i < tools.length; i++) {
+    const tool = tools[i];
+    const enriched = enrichedTools[i];
+
     const existing = db.prepare('SELECT id FROM tools WHERE name = ?').get(tool.name);
 
     let toolId;
     if (existing) {
-      toolId = existing.id;
+      toolId = parseInt(existing.id);  // S'assurer que c'est un entier
     } else {
       const insertTool = db.prepare(`
         INSERT INTO tools (name, official_site, category, description, features, price_model, verified)
@@ -84,14 +133,13 @@ async function analyzeTikTokVideo(videoUrl) {
         tool.name,
         'https://' + tool.name.replace(/\s+/g, '') + '.com',
         tool.category,
-        'Detecte dans la video ' + videoId,
-        JSON.stringify([tool.name]),
+        enriched.origin || 'Detecte dans la video ' + videoId,
+        JSON.stringify(enriched.realWorldUse ? [enriched.realWorldUse] : [tool.name]),
         'inconnu'
       );
-      toolId = result.lastInsertRowid;
+      toolId = parseInt(result.lastInsertRowid);  // S'assurer que c'est un entier
     }
 
-    // Creer la decouverte
     const insertDiscovery = db.prepare(`
       INSERT INTO discoveries (type, title, summary, content, video_id, tool_id, confidence, verified, status)
       VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'verified')
@@ -99,21 +147,27 @@ async function analyzeTikTokVideo(videoUrl) {
     insertDiscovery.run(
       'NEW_TOOL',
       tool.name + ' mentionne dans la video',
-      'Detecte dans: ' + (video.description || '').substring(0, 100),
-      JSON.stringify({ tool: tool.name, videoId: video.id }),
+      enriched.origin || ('Detecte dans: ' + (video.description || '').substring(0, 100)),
+      JSON.stringify({
+        tool: tool.name,
+        origin: enriched.origin,
+        githubRepo: enriched.githubRepo,
+        installCommand: enriched.installCommand,
+        videoId: video.id,
+        hasTranscript: !!transcriptPath,
+        hasFrameObservations: !!observations
+      }),
       video.id,
       toolId,
       tool.confidence
     );
 
-    // Creer la relation video -> outil
     const insertRel = db.prepare(`
       INSERT INTO relationships (source_type, source_id, target_type, target_id, relationship_type, strength)
       VALUES (?, ?, ?, ?, ?, ?)
     `);
-    insertRel.run('video', video.id, 'tool', toolId, 'mentions', tool.confidence);
+    insertRel.run('video', video.id, 'tool', toolId, 'mentions', parseFloat(tool.confidence));
 
-    // Historique
     const insertHist = db.prepare(`
       INSERT INTO analysis_history (video_id, tools_found, discoveries_found, processing_time_ms, status)
       VALUES (?, 1, 1, 0, 'completed')
@@ -121,7 +175,28 @@ async function analyzeTikTokVideo(videoUrl) {
     insertHist.run(video.id);
   }
 
-  // Enregistrement source
+  // Enregistrer les frames/tiles dans la base
+  if (tilePlanche) {
+    const insertFrame = db.prepare(`
+      INSERT OR IGNORE INTO frames (video_id, tile_path, frame_count, has_transcript)
+      VALUES (?, ?, ?, ?)
+    `);
+    insertFrame.run(video.id, tilePlanche, observations ? observations.timestamps.length : 0, !!transcriptPath);
+  }
+
+  // Note: transcript_path ajoute à la base avec ALTER TABLE
+  try {
+    const checkCol = db.prepare("SELECT transcript_path FROM videos LIMIT 1").get();
+    if (checkCol !== undefined) {
+      if (transcriptPath) {
+        const updateVideo = db.prepare(`UPDATE videos SET transcript_path = ?, has_transcript = 1 WHERE id = ?`);
+        updateVideo.run(transcriptPath, video.id);
+      }
+    }
+  } catch (e) {
+    // Colonne n'existe pas, on continue sans
+  }
+
   const insertSource = db.prepare(`
     INSERT OR IGNORE INTO sources (url, source_type, title)
     VALUES (?, 'tiktok', ?)
@@ -143,7 +218,17 @@ async function analyzeTikTokVideo(videoUrl) {
       published: video.publish_date
     },
     toolsFound: tools.map(t => t.name),
-    toolsCount: tools.length
+    toolsCount: tools.length,
+    enrichedTools: enrichedTools,
+    funnel: funnel,
+    regarde: {
+      hasTranscript: !!transcriptPath,
+      transcriptPath: transcriptPath,
+      hasTile: !!tilePlanche,
+      tilePath: tilePlanche,
+      hasObservations: !!observations,
+      observations: observations
+    }
   };
 
   return summary;

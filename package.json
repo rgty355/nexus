@@ -1,19 +1,24 @@
 {
-  "name": "nexus-inteligence",
+  "name": "nexus-intelligence-plugin",
   "version": "1.0.0",
-  "description": "Système d'analyse automatisée des vidéos TikTok avec base de connaissances persistante",
+  "description": "Plugin d'analyse automatisée des vidéos TikTok pour Claude Code",
   "main": "src/index.js",
   "scripts": {
     "init-db": "node scripts/init-db.js",
-    "analyze": "node src/cli.js",
-    "dev": "tsx src/index.ts",
-    "test": "jest"
+    "analyze": "node src/cli.js analyze",
+    "status": "node src/cli.js status",
+    "dashboard": "node src/cli.js dashboard",
+    "test": "node src/cli.js test"
   },
   "keywords": [
+    "claude-code",
+    "claude-desktop",
     "tiktok",
-    "ai",
+    "video-analysis",
     "knowledge-base",
-    "sqlite"
+    "ai-tools",
+    "mcp-server",
+    "nexus-inteligence"
   ],
   "author": "Claude Opus 4.5",
   "license": "ISC",
@@ -26,8 +31,32 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^0.4.0",
-    "@types/node": "^26.6.11",
-    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "mcp": {
+    "name": "nexus-intelligence",
+    "version": "1.0.0",
+    "description": "Plugin d'analyse vidéos TikTok pour Claude",
+    "entryPoint": ".claude/skills/nexus-intelligence/index.js"
+  },
+  "claude-plugin": {
+    "name": "nexus-intelligence",
+    "commands": {
+      "analyze": {
+        "description": "Analyser une vidéo TikTok",
+        "usage": "nexus-intelligence analyze <url>"
+      },
+      "dashboard": {
+        "description": "Afficher le dashboard",
+        "usage": "nexus-intelligence dashboard"
+      },
+      "status": {
+        "description": "Voir le statut",
+        "usage": "nexus-intelligence status"
+      }
+    }
   }
 }

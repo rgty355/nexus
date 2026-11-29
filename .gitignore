@@ -6,6 +6,10 @@ db/*.db
 .env
 !.env.example
 
+# Cookies et données sensibles
+cookies_tiktok.txt
+*.cookies
+
 # Node modules
 node_modules/
 npm-debug.log*
@@ -28,6 +32,18 @@ logs/
 *.tmp
 *.temp
 .session
+
+# Vidéos et fichiers volumineux
+*.mp4
+*.mkv
+*.mov
+test_videos/
+temp_videos/
+
+# Cache Python
+__pycache__/
+*.pyc
+src/__pycache__/
 
 # IDE
 .vscode/
