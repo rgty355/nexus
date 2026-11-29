@@ -9,6 +9,12 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "nexus-ui",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["ui/server.js"],
+      "port": 3100
     }
   ]
 }
