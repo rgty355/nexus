@@ -8,6 +8,7 @@ db/*.db
 
 # Cookies et données sensibles
 cookies_tiktok.txt
+cookies.txt
 *.cookies
 
 # Node modules
@@ -39,6 +40,10 @@ logs/
 *.mov
 test_videos/
 temp_videos/
+
+# Rapports générés par le pipeline (données locales, pas dans le repo)
+output/
+pipeline/favorites.json
 
 # Cache Python
 __pycache__/

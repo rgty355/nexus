@@ -8,7 +8,9 @@
     "analyze": "node src/cli.js analyze",
     "status": "node src/cli.js status",
     "dashboard": "node src/cli.js dashboard",
-    "test": "node src/cli.js test"
+    "test": "node src/cli.js test",
+    "pipeline": "node pipeline/run.js",
+    "pipeline:dry": "node pipeline/run.js --dry-run"
   },
   "keywords": [
     "claude-code",
