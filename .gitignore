@@ -1,0 +1,10 @@
+# Ignore les fichiers locaux
+.env
+node_modules/
+*.log
+db/*.db
+cookies_tiktok.txt
+*.mp4
+*.mkv
+temp_videos/
+test_videos/
