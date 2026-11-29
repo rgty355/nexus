@@ -4,9 +4,13 @@
  */
 
 const Database = require('better-sqlite3');
-const { resolve } = require('path');
+const { resolve, join } = require('path');
 
-const DB_PATH = resolve(process.cwd(), 'db/knowledge.db');
+// Chemin ancré au fichier (indépendant du dossier de lancement).
+// Override possible via NEXUS_DB_PATH pour les usages hors projet.
+const DB_PATH = process.env.NEXUS_DB_PATH
+  ? resolve(process.env.NEXUS_DB_PATH)
+  : join(__dirname, '..', 'db', 'knowledge.db');
 
 let db;
 
